@@ -1,4 +1,4 @@
-# Royal Ludo (Stages 1 and 2)
+# Royal Ludo (Stages 1 to 3)
 
 ## Run (Node.js 20+)
     npm install      # once, needs internet
@@ -14,6 +14,7 @@
 - No blocks: tokens may pass or share squares. Landing on a non-safe square captures every opponent token there.
 - Exact number needed to finish. Reaching home gives no extra turn.
 - The match ends at the first winner.
+- Against the computer you play Red. Levels: Easy (random), Medium (greedy), Hard (also weighs danger).
 - 2 players use Red and Yellow; 3 use Red, Green, Yellow.
 
 ## Manual test checklist

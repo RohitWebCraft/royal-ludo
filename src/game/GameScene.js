@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import * as R from './GameRules.js';
+import { chooseMove } from './ComputerAI.js';
 import { COLORS, drawBoard, position } from './Board.js';
 
 export default class GameScene extends Phaser.Scene {
@@ -14,12 +15,18 @@ export default class GameScene extends Phaser.Scene {
         const body = this.add.circle(0, 0, 15, COLORS[p.color]).setStrokeStyle(3, 0xffffff);
         const num = this.add.text(0, 0, String(i + 1), { fontSize: '15px', color: '#fff', fontStyle: 'bold' }).setOrigin(0.5);
         const t = this.add.container(0, 0, [shade, body, num]).setSize(40, 40).setInteractive();
-        t.on('pointerdown', () => this.choose(p.color, i));
+        t.on('pointerdown', () => { if (!R.current(this.state).bot) this.choose(p.color, i); });
         return t;
       });
     }
     this.layout();
     this.ui.refresh();
+    this.next();
+  }
+
+  // Lets the computer roll when it is its turn. Scene timers stop while paused.
+  next() {
+    if (!this.state.winner && R.current(this.state).bot) this.time.delayedCall(600, () => this.roll(true));
   }
 
   // Place every token, fanning out those that share a square.
@@ -38,8 +45,8 @@ export default class GameScene extends Phaser.Scene {
   wait(ms) { return new Promise(done => this.time.delayedCall(ms, done)); }
   hop(t, [x, y], ms) { return new Promise(done => this.tweens.add({ targets: t, x, y, duration: ms, onComplete: done })); }
 
-  async roll() {
-    if (this.busy || this.state.dice !== null || this.state.winner) return;
+  async roll(fromBot = false) {
+    if (!!R.current(this.state).bot !== fromBot || this.busy || this.state.dice !== null || this.state.winner) return;
     this.busy = true;
     this.ui.rolling();
     await this.wait(600);
@@ -51,16 +58,24 @@ export default class GameScene extends Phaser.Scene {
     this.busy = false;
     this.ui.refresh();
     if (result === 'move') {
+      const me = R.current(this.state);
+      if (me.bot) {
+        this.ui.say(`Computer rolled ${value}.`);
+        this.busy = true;
+        await this.wait(600);
+        this.busy = false;
+        return this.choose(me.color, chooseMove(this.state, me.bot), true);
+      }
       this.ui.say(`Rolled ${value}. Tap a glowing token.`);
       for (const i of R.legalMoves(this.state)) {
         const t = this.tokens[R.current(this.state).color][i].setDepth(3);
         this.tweens.add({ targets: t, scale: t.scale * 1.25, yoyo: true, repeat: -1, duration: 350 });
       }
-    }
+    } else this.next();
   }
 
-  async choose(color, i) {
-    if (this.busy || this.ui.paused() || color !== R.current(this.state).color || !R.legalMoves(this.state).includes(i)) return;
+  async choose(color, i, fromBot = false) {
+    if (this.busy || (!fromBot && this.ui.paused()) || color !== R.current(this.state).color || !R.legalMoves(this.state).includes(i)) return;
     this.busy = true;
     this.tweens.killAll();
     const move = R.applyMove(this.state, i);
@@ -79,6 +94,7 @@ export default class GameScene extends Phaser.Scene {
     this.ui.say(move.captured.length ? 'Captured!' : '');
     this.ui.refresh();
     if (this.state.winner) this.celebrate();
+    else this.next();
   }
 
   celebrate() {

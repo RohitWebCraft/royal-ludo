@@ -21,3 +21,5 @@ header button { font-size: 14px; padding: 8px 14px; }
 #modal { position: fixed; inset: 0; background: #000b; display: grid; place-items: center; z-index: 5; }
 #modal section { background: #35125a; border: 3px solid #ffcc45; border-radius: 16px; padding: 24px; text-align: center; width: min(90%, 340px); white-space: pre-line; }
 #modal button { margin: 6px; }
+select { font: 16px Georgia, serif; padding: 8px; border-radius: 8px; }
+.crown + h1 { margin-bottom: 4px; }

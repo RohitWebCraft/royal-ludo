@@ -6,7 +6,7 @@ import { createState, current } from './game/GameRules.js';
 const $ = id => document.getElementById(id);
 const NAMES = { red: 'Red', green: 'Green', yellow: 'Yellow', blue: 'Blue' };
 const INK = { red: '#ff6b7d', green: '#4fe08a', yellow: '#ffd23f', blue: '#69adff' };
-let game, scene, state, count, audio;
+let game, scene, state, count, level, audio;
 let muted = false;
 try { muted = localStorage.getItem('muted') === '1'; } catch {}
 const label = () => ($('sound').textContent = muted ? 'Sound off' : 'Sound on');
@@ -32,6 +32,8 @@ function modal(title, text, yes, onYes, no, onNo) {
   scene?.scene.pause();
 }
 
+const who = color => (state.players.find(p => p.color === color).bot ? `Computer (${NAMES[color]})` : NAMES[color]);
+
 const ui = {
   sound,
   paused: () => !$('modal').hidden,
@@ -40,21 +42,22 @@ const ui = {
   rolled(v) { $('dice').classList.remove('rolling'); $('dice').textContent = '⚀⚁⚂⚃⚄⚅'[v - 1]; },
   refresh() {
     const c = current(state).color;
-    $('turn').textContent = state.winner ? `${NAMES[state.winner]} wins!` : `${NAMES[c]}'s turn`;
+    $('turn').textContent = state.winner ? `${who(state.winner)} wins!` : `${who(c)}'s turn`;
     $('turn').style.color = INK[state.winner || c];
-    $('dice').disabled = state.dice !== null || !!state.winner;
+    $('dice').disabled = state.dice !== null || !!state.winner || !!current(state).bot;
   },
   won() {
-    const stats = state.players.map(p => `${NAMES[p.color]}: ${p.tokens.filter(t => t === 56).length}/4 home, ${p.captures} captures, ${p.turns} rolls`).join('\n');
-    modal(`${NAMES[state.winner]} wins!`, stats, 'Play again', () => start(count), 'Home', home);
+    const stats = state.players.map(p => `${who(p.color)}: ${p.tokens.filter(t => t === 56).length}/4 home, ${p.captures} captures, ${p.turns} rolls`).join('\n');
+    modal(`${who(state.winner)} wins!`, stats, 'Play again', () => start(count, level), 'Home', home);
   }
 };
 
 function stop() { game?.destroy(true); game = scene = null; $('board').replaceChildren(); }
 function home() { stop(); $('game').hidden = true; $('home').hidden = false; }
-function start(n) {
+function start(n, botLevel = null) {
   stop();
-  count = n; state = createState(n);
+  count = n; level = botLevel; state = createState(n);
+  if (level) state.players.slice(1).forEach(p => (p.bot = level)); // you are Red
   $('home').hidden = true; $('game').hidden = false;
   $('dice').classList.remove('rolling'); $('dice').textContent = '⚅'; ui.say('Roll the dice. A 6 opens your base.');
   scene = new GameScene(state, ui);
@@ -62,6 +65,7 @@ function start(n) {
 }
 
 document.querySelectorAll('[data-players]').forEach(b => (b.onclick = () => start(+b.dataset.players)));
+document.querySelectorAll('[data-bots]').forEach(b => (b.onclick = () => start(+b.dataset.bots + 1, $('level').value)));
 $('dice').onclick = () => scene?.roll();
 $('exit').onclick = () => modal('Exit match?', 'This match will not be saved.', 'Exit', home, 'Keep playing');
 $('pause').onclick = () => modal('Paused', '', 'Resume');
