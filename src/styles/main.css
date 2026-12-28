@@ -23,3 +23,4 @@ header button { font-size: 14px; padding: 8px 14px; }
 #modal button { margin: 6px; }
 select { font: 16px Georgia, serif; padding: 8px; border-radius: 8px; }
 .crown + h1 { margin-bottom: 4px; }
+#dice:disabled { opacity: .85; }

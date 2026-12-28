@@ -6,6 +6,7 @@ import { createState, current } from './game/GameRules.js';
 const $ = id => document.getElementById(id);
 const NAMES = { red: 'Red', green: 'Green', yellow: 'Yellow', blue: 'Blue' };
 const INK = { red: '#ff6b7d', green: '#4fe08a', yellow: '#ffd23f', blue: '#69adff' };
+const FILL = { red: '#d7263d', green: '#16924a', yellow: '#f2b807', blue: '#1769d2' };
 let game, scene, state, count, level, audio;
 let muted = false;
 try { muted = localStorage.getItem('muted') === '1'; } catch {}
@@ -44,6 +45,8 @@ const ui = {
     const c = current(state).color;
     $('turn').textContent = state.winner ? `${who(state.winner)} wins!` : `${who(c)}'s turn`;
     $('turn').style.color = INK[state.winner || c];
+    $('dice').style.background = FILL[state.winner || c];
+    $('dice').style.color = (state.winner || c) === 'yellow' ? '#2b1400' : '#fff';
     $('dice').disabled = state.dice !== null || !!state.winner || !!current(state).bot;
   },
   won() {

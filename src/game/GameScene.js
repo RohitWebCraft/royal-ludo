@@ -43,7 +43,18 @@ export default class GameScene extends Phaser.Scene {
   }
 
   wait(ms) { return new Promise(done => this.time.delayedCall(ms, done)); }
-  hop(t, [x, y], ms) { return new Promise(done => this.tweens.add({ targets: t, x, y, duration: ms, onComplete: done })); }
+  // Jump in an arc: the token rises and grows, then lands.
+  hop(t, [x, y], ms, height = 26) {
+    const x0 = t.x, y0 = t.y, size = t.scale;
+    return new Promise(done => this.tweens.addCounter({
+      from: 0, to: 1, duration: ms,
+      onUpdate: tween => {
+        const k = tween.getValue(), lift = Math.sin(Math.PI * k);
+        t.setPosition(x0 + (x - x0) * k, y0 + (y - y0) * k - lift * height).setScale(size * (1 + lift * 0.35));
+      },
+      onComplete: () => { t.setPosition(x, y).setScale(size); done(); }
+    }));
+  }
 
   async roll(fromBot = false) {
     if (!!R.current(this.state).bot !== fromBot || this.busy || this.state.dice !== null || this.state.winner) return;
@@ -66,6 +77,14 @@ export default class GameScene extends Phaser.Scene {
         this.busy = false;
         return this.choose(me.color, chooseMove(this.state, me.bot), true);
       }
+      // Only one real choice (tokens on the same spot count as one): move it automatically.
+      const moves = R.legalMoves(this.state);
+      if (new Set(moves.map(i => me.tokens[i])).size === 1) {
+        this.busy = true;
+        await this.wait(350);
+        this.busy = false;
+        return this.choose(me.color, moves[0]);
+      }
       this.ui.say(`Rolled ${value}. Tap a glowing token.`);
       for (const i of R.legalMoves(this.state)) {
         const t = this.tokens[R.current(this.state).color][i].setDepth(3);
@@ -82,11 +101,11 @@ export default class GameScene extends Phaser.Scene {
     const t = this.tokens[color][i].setDepth(4).setScale(1);
     for (let p = move.from === R.BASE ? 0 : move.from + 1; p <= move.to; p++) {
       this.ui.sound(440, 0.05);
-      await this.hop(t, position(color, p, i, R.START[color]), 140);
+      await this.hop(t, position(color, p, i, R.START[color]), 220);
     }
     for (const c of move.captured) {
       this.ui.sound(140, 0.3);
-      await this.hop(this.tokens[c.color][c.token], position(c.color, R.BASE, c.token), 450);
+      await this.hop(this.tokens[c.color][c.token], position(c.color, R.BASE, c.token), 600, 90);
     }
     if (move.to === R.FINISH) this.ui.sound(880, 0.3);
     this.layout();
