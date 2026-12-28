@@ -9,6 +9,7 @@
 <main id="home" class="screen">
   <div class="crown">♛</div>
   <h1>Royal Ludo</h1>
+  <button id="openProfile">My profile</button>
   <h2>Play with computer</h2>
   <label>Difficulty <select id="level"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></label>
   <button data-bots="1">1 computer</button>
@@ -18,6 +19,19 @@
   <button data-players="2">2 players</button>
   <button data-players="3">3 players</button>
   <button data-players="4">4 players</button>
+</main>
+<main id="profile" class="screen" hidden>
+  <h2>My profile</h2>
+  <img id="pImg" alt="Your photo" width="128" height="128" hidden>
+  <label>Name <input id="pName" maxlength="16"></label>
+  <p id="pId"></p>
+  <p id="pStats"></p>
+  <label>Token <select id="pSkin"></select></label>
+  <label>Photo <input id="pFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
+  <button id="pRemove">Remove photo</button>
+  <p id="pNote" aria-live="polite"></p>
+  <p>Your token and photo are used by Red. Stats count finished matches against the computer.</p>
+  <button id="pBack">Back</button>
 </main>
 <main id="game" class="screen" hidden>
   <header><button id="exit">Exit</button><button id="sound">Sound on</button><button id="pause">Pause</button></header>

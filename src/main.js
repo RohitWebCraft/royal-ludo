@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import './styles/main.css';
 import GameScene from './game/GameScene.js';
+import { SKINS, loadProfile, saveProfile, recordGame } from './ui/profile.js';
+import { setupProfile } from './ui/ProfileScreen.js';
 import { createState, current } from './game/GameRules.js';
 
 const $ = id => document.getElementById(id);
@@ -33,7 +35,10 @@ function modal(title, text, yes, onYes, no, onNo) {
   scene?.scene.pause();
 }
 
-const who = color => (state.players.find(p => p.color === color).bot ? `Computer (${NAMES[color]})` : NAMES[color]);
+const who = color => {
+  if (state.players.find(p => p.color === color).bot) return `Computer (${NAMES[color]})`;
+  return level ? profile.name : NAMES[color];
+};
 
 const ui = {
   sound,
@@ -49,6 +54,7 @@ const ui = {
     $('dice').style.color = (state.winner || c) === 'yellow' ? '#2b1400' : '#fff';
     $('dice').disabled = state.dice !== null || !!state.winner || !!current(state).bot;
   },
+  finished() { if (level) saveProfile(recordGame(profile, state.winner === 'red')); },
   won() {
     const stats = state.players.map(p => `${who(p.color)}: ${p.tokens.filter(t => t === 56).length}/4 home, ${p.captures} captures, ${p.turns} rolls`).join('\n');
     modal(`${who(state.winner)} wins!`, stats, 'Play again', () => start(count, level), 'Home', home);
@@ -63,10 +69,17 @@ function start(n, botLevel = null) {
   if (level) state.players.slice(1).forEach(p => (p.bot = level)); // you are Red
   $('home').hidden = true; $('game').hidden = false;
   $('dice').classList.remove('rolling'); $('dice').textContent = '⚅'; ui.say('Roll the dice. A 6 opens your base.');
-  scene = new GameScene(state, ui);
+  const image = profile.skin === 'photo' && photo?.complete && photo.naturalWidth ? photo : null;
+  scene = new GameScene(state, ui, { image, icon: SKINS[profile.skin] });
   game = new Phaser.Game({ type: Phaser.AUTO, parent: 'board', width: 600, height: 600, scene, banner: false, audio: { noAudio: true } });
 }
 
+const profile = loadProfile();
+saveProfile(profile); // keeps the same player ID next time
+let photo;
+const goHome = () => { $('profile').hidden = true; $('home').hidden = false; };
+const showProfile = setupProfile(profile, src => { photo = src ? Object.assign(new Image(), { src }) : null; }, goHome);
+$('openProfile').onclick = () => { showProfile(); $('pNote').textContent = ''; $('home').hidden = true; $('profile').hidden = false; };
 document.querySelectorAll('[data-players]').forEach(b => (b.onclick = () => start(+b.dataset.players)));
 document.querySelectorAll('[data-bots]').forEach(b => (b.onclick = () => start(+b.dataset.bots + 1, $('level').value)));
 $('dice').onclick = () => scene?.roll();

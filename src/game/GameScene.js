@@ -4,10 +4,11 @@ import { chooseMove } from './ComputerAI.js';
 import { COLORS, drawBoard, position } from './Board.js';
 
 export default class GameScene extends Phaser.Scene {
-  constructor(state, ui) { super('game'); this.state = state; this.ui = ui; this.busy = false; }
+  constructor(state, ui, skin) { super('game'); this.skin = skin; this.state = state; this.ui = ui; this.busy = false; }
 
   create() {
     drawBoard(this, R.START, R.SAFE);
+    if (this.skin.image) this.textures.addImage('photo', this.skin.image);
     this.tokens = {};
     for (const p of this.state.players) {
       this.tokens[p.color] = p.tokens.map((_, i) => {
@@ -16,6 +17,13 @@ export default class GameScene extends Phaser.Scene {
         const num = this.add.text(0, 0, String(i + 1), { fontSize: '15px', color: '#fff', fontStyle: 'bold' }).setOrigin(0.5);
         const t = this.add.container(0, 0, [shade, body, num]).setSize(40, 40).setInteractive();
         t.on('pointerdown', () => { if (!R.current(this.state).bot) this.choose(p.color, i); });
+        if (p.color === 'red') {
+          if (this.skin.image) {
+            body.setRadius(18);
+            num.destroy();
+            t.add(this.add.image(0, 0, 'photo').setDisplaySize(30, 30));
+          } else if (this.skin.icon) num.setText(this.skin.icon).setFontSize(20);
+        }
         return t;
       });
     }
@@ -117,6 +125,7 @@ export default class GameScene extends Phaser.Scene {
   }
 
   celebrate() {
+    this.ui.finished();
     for (let n = 0; n < 90; n++) {
       const bit = this.add.rectangle(Phaser.Math.Between(0, 600), -20, 8, 14, Phaser.Utils.Array.GetRandom(Object.values(COLORS))).setDepth(9);
       this.tweens.add({ targets: bit, y: 640, angle: 540, delay: n * 15, duration: 1400 });

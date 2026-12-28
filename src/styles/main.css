@@ -24,3 +24,6 @@ header button { font-size: 14px; padding: 8px 14px; }
 select { font: 16px Georgia, serif; padding: 8px; border-radius: 8px; }
 .crown + h1 { margin-bottom: 4px; }
 #dice:disabled { opacity: .85; }
+#pName { font: 16px Georgia, serif; padding: 8px; border-radius: 8px; }
+#profile { text-align: center; }
+#pFile { max-width: 220px; }
