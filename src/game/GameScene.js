@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import * as R from './GameRules.js';
+import { t as tr } from '../i18n.js';
 import { chooseMove } from './ComputerAI.js';
 import { COLORS, drawBoard, position } from './Board.js';
 
@@ -72,14 +73,14 @@ export default class GameScene extends Phaser.Scene {
     const value = R.rollDie();
     const result = R.applyRoll(this.state, value);
     this.ui.rolled(value);
-    if (result === 'penalty') { this.ui.say('Three sixes in a row. Turn lost.'); await this.wait(1100); }
-    if (result === 'none') { this.ui.say(`${value}: no legal move.`); await this.wait(1100); R.pass(this.state); }
+    if (result === 'penalty') { this.ui.say(tr('Three sixes in a row. Turn lost.')); await this.wait(1100); }
+    if (result === 'none') { this.ui.say(tr('{0}: no legal move.', value)); await this.wait(1100); R.pass(this.state); }
     this.busy = false;
     this.ui.refresh();
     if (result === 'move') {
       const me = R.current(this.state);
       if (me.bot) {
-        this.ui.say(`Computer rolled ${value}.`);
+        this.ui.say(tr('Computer rolled {0}.', value));
         this.busy = true;
         await this.wait(600);
         this.busy = false;
@@ -93,7 +94,7 @@ export default class GameScene extends Phaser.Scene {
         this.busy = false;
         return this.choose(me.color, moves[0]);
       }
-      this.ui.say(`Rolled ${value}. Tap a glowing token.`);
+      this.ui.say(tr('Rolled {0}. Tap a glowing token.', value));
       for (const i of R.legalMoves(this.state)) {
         const t = this.tokens[R.current(this.state).color][i].setDepth(3);
         this.tweens.add({ targets: t, scale: t.scale * 1.25, yoyo: true, repeat: -1, duration: 350 });
@@ -118,7 +119,7 @@ export default class GameScene extends Phaser.Scene {
     if (move.to === R.FINISH) this.ui.sound(880, 0.3);
     this.layout();
     this.busy = false;
-    this.ui.say(move.captured.length ? 'Captured!' : '');
+    this.ui.say(move.captured.length ? tr('Captured!') : '');
     this.ui.refresh();
     if (this.state.winner) this.celebrate();
     else this.next();

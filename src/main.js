@@ -3,6 +3,7 @@ import './styles/main.css';
 import GameScene from './game/GameScene.js';
 import { SKINS, loadProfile, saveProfile, recordGame } from './ui/profile.js';
 import { setupProfile } from './ui/ProfileScreen.js';
+import { t, getLang, setLang } from './i18n.js';
 import { createState, current } from './game/GameRules.js';
 
 const $ = id => document.getElementById(id);
@@ -12,7 +13,7 @@ const FILL = { red: '#d7263d', green: '#16924a', yellow: '#f2b807', blue: '#1769
 let game, scene, state, count, level, audio;
 let muted = false;
 try { muted = localStorage.getItem('muted') === '1'; } catch {}
-const label = () => ($('sound').textContent = muted ? 'Sound off' : 'Sound on');
+const label = () => ($('sound').textContent = t(muted ? 'Sound off' : 'Sound on'));
 
 function sound(freq, secs) {
   if (muted) return;
@@ -36,8 +37,9 @@ function modal(title, text, yes, onYes, no, onNo) {
 }
 
 const who = color => {
-  if (state.players.find(p => p.color === color).bot) return `Computer (${NAMES[color]})`;
-  return level ? profile.name : NAMES[color];
+  if (state.players.find(p => p.color === color).bot) return t('Computer ({0})', t(NAMES[color]));
+  if (!level) return t(NAMES[color]);
+  return profile.name === 'Guest' ? t('Guest') : profile.name;
 };
 
 const ui = {
@@ -48,7 +50,7 @@ const ui = {
   rolled(v) { $('dice').classList.remove('rolling'); $('dice').textContent = '⚀⚁⚂⚃⚄⚅'[v - 1]; },
   refresh() {
     const c = current(state).color;
-    $('turn').textContent = state.winner ? `${who(state.winner)} wins!` : `${who(c)}'s turn`;
+    $('turn').textContent = state.winner ? t('{0} wins!', who(state.winner)) : t("{0}'s turn", who(c));
     $('turn').style.color = INK[state.winner || c];
     $('dice').style.background = FILL[state.winner || c];
     $('dice').style.color = (state.winner || c) === 'yellow' ? '#2b1400' : '#fff';
@@ -56,8 +58,8 @@ const ui = {
   },
   finished() { if (level) saveProfile(recordGame(profile, state.winner === 'red')); },
   won() {
-    const stats = state.players.map(p => `${who(p.color)}: ${p.tokens.filter(t => t === 56).length}/4 home, ${p.captures} captures, ${p.turns} rolls`).join('\n');
-    modal(`${who(state.winner)} wins!`, stats, 'Play again', () => start(count, level), 'Home', home);
+    const stats = state.players.map(p => t('{0}: {1}/4 home, {2} captures, {3} rolls', who(p.color), p.tokens.filter(v => v === 56).length, p.captures, p.turns)).join('\n');
+    modal(t('{0} wins!', who(state.winner)), stats, t('Play again'), () => start(count, level), t('Home'), home);
   }
 };
 
@@ -68,7 +70,7 @@ function start(n, botLevel = null) {
   count = n; level = botLevel; state = createState(n);
   if (level) state.players.slice(1).forEach(p => (p.bot = level)); // you are Red
   $('home').hidden = true; $('game').hidden = false;
-  $('dice').classList.remove('rolling'); $('dice').textContent = '⚅'; ui.say('Roll the dice. A 6 opens your base.');
+  $('dice').classList.remove('rolling'); $('dice').textContent = '⚅'; ui.say(t('Roll the dice. A 6 opens your base.'));
   const image = profile.skin === 'photo' && photo?.complete && photo.naturalWidth ? photo : null;
   scene = new GameScene(state, ui, { image, icon: SKINS[profile.skin] });
   game = new Phaser.Game({ type: Phaser.AUTO, parent: 'board', width: 600, height: 600, scene, banner: false, audio: { noAudio: true } });
@@ -83,7 +85,10 @@ $('openProfile').onclick = () => { showProfile(); $('pNote').textContent = ''; $
 document.querySelectorAll('[data-players]').forEach(b => (b.onclick = () => start(+b.dataset.players)));
 document.querySelectorAll('[data-bots]').forEach(b => (b.onclick = () => start(+b.dataset.bots + 1, $('level').value)));
 $('dice').onclick = () => scene?.roll();
-$('exit').onclick = () => modal('Exit match?', 'This match will not be saved.', 'Exit', home, 'Keep playing');
-$('pause').onclick = () => modal('Paused', '', 'Resume');
+$('exit').onclick = () => modal(t('Exit match?'), t('This match will not be saved.'), t('Exit'), home, t('Keep playing'));
+$('pause').onclick = () => modal(t('Paused'), '', t('Resume'));
 $('sound').onclick = () => { muted = !muted; try { localStorage.setItem('muted', muted ? '1' : '0'); } catch {} label(); };
 label();
+setLang(getLang()); label();
+$('lang').value = getLang();
+$('lang').onchange = () => { setLang($('lang').value); label(); };

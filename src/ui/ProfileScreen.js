@@ -1,12 +1,14 @@
 import { SKINS, saveProfile, winRate, photoError, cropPhoto } from './profile.js';
+import { t } from '../i18n.js';
 const $ = id => document.getElementById(id);
 
 export function setupProfile(profile, onPhoto, onBack) {
-  const save = () => { $('pNote').textContent = saveProfile(profile) ? 'Saved' : 'Could not save on this device.'; };
+  const save = () => { $('pNote').textContent = t(saveProfile(profile) ? 'Saved' : 'Could not save on this device.'); };
   const show = () => {
     $('pName').value = profile.name;
-    $('pId').textContent = `Player ID: ${profile.id}`;
-    $('pStats').textContent = `Played ${profile.played}, won ${profile.won}, win rate ${winRate(profile)}%`;
+    $('pId').textContent = t('Player ID: {0}', profile.id);
+    $('pStats').textContent = t('Played {0}, won {1}, win rate {2}%', profile.played, profile.won, winRate(profile));
+    for (const o of $('pSkin').options) o.text = `${SKINS[o.value]} ${t(o.value)}`.trim();
     $('pSkin').value = profile.skin;
     $('pImg').hidden = !profile.photo;
     if (profile.photo) $('pImg').src = profile.photo;
@@ -16,14 +18,14 @@ export function setupProfile(profile, onPhoto, onBack) {
   $('pName').onchange = () => { profile.name = $('pName').value.trim() || 'Guest'; save(); show(); };
   $('pSkin').onchange = () => {
     profile.skin = $('pSkin').value; save();
-    if (profile.skin === 'photo' && !profile.photo) $('pNote').textContent = 'Upload a photo to use this token.';
+    if (profile.skin === 'photo' && !profile.photo) $('pNote').textContent = t('Upload a photo to use this token.');
   };
   $('pFile').onchange = async () => {
     const file = $('pFile').files[0];
     if (!file) return;
     const error = photoError(file);
-    if (error) return void ($('pNote').textContent = error);
-    try { profile.photo = await cropPhoto(file); } catch { return void ($('pNote').textContent = 'That image could not be read.'); }
+    if (error) return void ($('pNote').textContent = t(error));
+    try { profile.photo = await cropPhoto(file); } catch { return void ($('pNote').textContent = t('That image could not be read.')); }
     profile.skin = 'photo'; save(); show();
     $('pFile').value = '';
   };
