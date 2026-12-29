@@ -18,13 +18,23 @@ export function photoError(file) {
   if (file.size > 5 * 1024 * 1024) return 'Image must be 5 MB or smaller.';
   return '';
 }
-// Centre-crop into a small circle so it fits in local storage.
-export async function cropPhoto(file) {
+export const DEFAULT_CROP = { zoom: 1.3, x: 0, y: -0.3 }; // faces usually sit a little high
+const canvasOf = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+
+// Keeps a small copy of the upload so the face can be re-cropped later.
+export async function shrinkPhoto(file) {
   const img = await createImageBitmap(file);
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 128;
-  const c = canvas.getContext('2d'), side = Math.min(img.width, img.height);
+  const k = Math.min(1, 400 / Math.max(img.width, img.height));
+  const canvas = canvasOf(Math.round(img.width * k), Math.round(img.height * k));
+  canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL('image/jpeg', 0.85);
+}
+export async function cropPhoto(source, { zoom, x, y }) {
+  const img = new Image();
+  img.src = source;
+  await img.decode();
+  const canvas = canvasOf(128, 128), c = canvas.getContext('2d'), side = Math.min(img.width, img.height) / zoom;
   c.beginPath(); c.arc(64, 64, 64, 0, Math.PI * 2); c.clip();
-  c.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 128, 128);
+  c.drawImage(img, ((img.width - side) / 2) * (1 + x), ((img.height - side) / 2) * (1 + y), side, side, 0, 0, 128, 128);
   return canvas.toDataURL('image/png');
 }

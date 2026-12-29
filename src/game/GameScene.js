@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import * as R from './GameRules.js';
 import { t as tr } from '../i18n.js';
 import { chooseMove } from './ComputerAI.js';
+import { PAWN_W, PAWN_H, drawPawn } from './Pawn.js';
 import { COLORS, drawBoard, position } from './Board.js';
 
 export default class GameScene extends Phaser.Scene {
@@ -9,22 +10,16 @@ export default class GameScene extends Phaser.Scene {
 
   create() {
     drawBoard(this, R.START, R.SAFE);
-    if (this.skin.image) this.textures.addImage('photo', this.skin.image);
+    this.cameras.main.setBackgroundColor('#fff8e6').setScroll(-12, -12); // headroom for top-row heads
     this.tokens = {};
+    const hit = new Phaser.Geom.Rectangle(0, -6, PAWN_W, PAWN_H);
     for (const p of this.state.players) {
+      this.textures.addCanvas(p.color, drawPawn(p.color, p.color === 'red' ? this.skin : {}));
       this.tokens[p.color] = p.tokens.map((_, i) => {
-        const shade = this.add.ellipse(2, 8, 30, 16, 0x000000, 0.35);
-        const body = this.add.circle(0, 0, 15, COLORS[p.color]).setStrokeStyle(3, 0xffffff);
-        const num = this.add.text(0, 0, String(i + 1), { fontSize: '15px', color: '#fff', fontStyle: 'bold' }).setOrigin(0.5);
-        const t = this.add.container(0, 0, [shade, body, num]).setSize(40, 40).setInteractive();
+        // Container origin is the tile centre; the pawn stands near the tile's lower edge.
+        const pawn = this.add.image(0, 20, p.color).setOrigin(0.5, 1).setDisplaySize(PAWN_W, PAWN_H);
+        const t = this.add.container(0, 0, [pawn]).setSize(PAWN_W, PAWN_H).setInteractive(hit, Phaser.Geom.Rectangle.Contains);
         t.on('pointerdown', () => { if (!R.current(this.state).bot) this.choose(p.color, i); });
-        if (p.color === 'red') {
-          if (this.skin.image) {
-            body.setRadius(18);
-            num.destroy();
-            t.add(this.add.image(0, 0, 'photo').setDisplaySize(30, 30));
-          } else if (this.skin.icon) num.setText(this.skin.icon).setFontSize(20);
-        }
         return t;
       });
     }
@@ -45,10 +40,16 @@ export default class GameScene extends Phaser.Scene {
       const xy = position(p.color, pr, i, R.START[p.color]);
       (groups[xy.join()] ||= []).push({ t: this.tokens[p.color][i], xy });
     });
-    for (const g of Object.values(groups)) g.forEach(({ t, xy }, k) => {
-      const spread = g.length > 1 ? (k - (g.length - 1) / 2) * Math.min(12, 30 / (g.length - 1)) : 0;
-      t.setPosition(xy[0] + spread, xy[1]).setScale(g.length > 1 ? 0.8 : 1).setDepth(1);
-    });
+    for (const g of Object.values(groups)) {
+      const n = g.length, cols = n > 4 ? 4 : Math.min(n, 2), rows = Math.ceil(n / cols);
+      const size = n === 1 ? 1 : n === 2 ? 0.7 : n <= 4 ? 0.6 : 0.45;
+      g.forEach(({ t, xy }, k) => {
+        const col = k % cols, row = Math.floor(k / cols);
+        const x = xy[0] + (col - (cols - 1) / 2) * (n > 4 ? 10 : 19);
+        const y = xy[1] + 20 * (1 - size) - (rows - 1 - row) * 17; // feet stay inside the tile
+        t.setPosition(x, y).setScale(size).setDepth(1 + y / 1000);
+      });
+    }
   }
 
   wait(ms) { return new Promise(done => this.time.delayedCall(ms, done)); }

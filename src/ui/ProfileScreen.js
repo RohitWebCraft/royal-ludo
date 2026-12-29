@@ -1,4 +1,4 @@
-import { SKINS, saveProfile, winRate, photoError, cropPhoto } from './profile.js';
+import { SKINS, saveProfile, winRate, photoError, cropPhoto, shrinkPhoto, DEFAULT_CROP } from './profile.js';
 import { t } from '../i18n.js';
 const $ = id => document.getElementById(id);
 
@@ -13,6 +13,9 @@ export function setupProfile(profile, onPhoto, onBack) {
     $('pImg').hidden = !profile.photo;
     if (profile.photo) $('pImg').src = profile.photo;
     onPhoto(profile.photo);
+    $('pAdjust').hidden = !profile.source;
+    const crop = profile.crop || DEFAULT_CROP;
+    $('pZoom').value = crop.zoom; $('pX').value = crop.x; $('pY').value = crop.y;
   };
   for (const key of Object.keys(SKINS)) $('pSkin').add(new Option(`${SKINS[key]} ${key}`.trim(), key));
   $('pName').onchange = () => { profile.name = $('pName').value.trim() || 'Guest'; save(); show(); };
@@ -25,11 +28,21 @@ export function setupProfile(profile, onPhoto, onBack) {
     if (!file) return;
     const error = photoError(file);
     if (error) return void ($('pNote').textContent = t(error));
-    try { profile.photo = await cropPhoto(file); } catch { return void ($('pNote').textContent = t('That image could not be read.')); }
+    try {
+      profile.source = await shrinkPhoto(file);
+      profile.crop = { ...DEFAULT_CROP };
+      profile.photo = await cropPhoto(profile.source, profile.crop);
+    } catch { return void ($('pNote').textContent = t('That image could not be read.')); }
     profile.skin = 'photo'; save(); show();
     $('pFile').value = '';
   };
-  $('pRemove').onclick = () => { profile.photo = ''; if (profile.skin === 'photo') profile.skin = 'classic'; save(); show(); };
+  $('pRemove').onclick = () => { profile.photo = profile.source = ''; if (profile.skin === 'photo') profile.skin = 'classic'; save(); show(); };
+  for (const id of ['pZoom', 'pX', 'pY']) $(id).oninput = async () => {
+    profile.crop = { zoom: +$('pZoom').value, x: +$('pX').value, y: +$('pY').value };
+    profile.photo = await cropPhoto(profile.source, profile.crop);
+    $('pImg').src = profile.photo;
+  };
+  for (const id of ['pZoom', 'pX', 'pY']) $(id).onchange = () => { save(); onPhoto(profile.photo); };
   $('pBack').onclick = onBack;
   show();
   return show;

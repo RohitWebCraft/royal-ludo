@@ -73,7 +73,7 @@ function start(n, botLevel = null) {
   $('dice').classList.remove('rolling'); $('dice').textContent = '⚅'; ui.say(t('Roll the dice. A 6 opens your base.'));
   const image = profile.skin === 'photo' && photo?.complete && photo.naturalWidth ? photo : null;
   scene = new GameScene(state, ui, { image, icon: SKINS[profile.skin] });
-  game = new Phaser.Game({ type: Phaser.AUTO, parent: 'board', width: 600, height: 600, scene, banner: false, audio: { noAudio: true } });
+  game = new Phaser.Game({ type: Phaser.AUTO, parent: 'board', width: 624, height: 624, scene, banner: false, audio: { noAudio: true } });
 }
 
 const profile = loadProfile();
