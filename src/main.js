@@ -18,12 +18,36 @@ const label = () => ($('sound').textContent = t(muted ? 'Sound off' : 'Sound on'
 function sound(freq, secs) {
   if (muted) return;
   audio ||= new AudioContext();
+  audio.resume();
   const o = audio.createOscillator(), g = audio.createGain();
   o.frequency.value = freq;
   g.gain.setValueAtTime(0.15, audio.currentTime);
   g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + secs);
   o.connect(g).connect(audio.destination);
   o.start(); o.stop(audio.currentTime + secs);
+}
+
+function diceSound() {
+  if (muted) return;
+  audio ||= new AudioContext();
+  audio.resume();
+  for (let n = 0; n < 8; n++) { // short noise clicks that sound like a rattling die
+    const at = audio.currentTime + n * 0.07, size = Math.floor(audio.sampleRate * 0.045);
+    const buffer = audio.createBuffer(1, size, audio.sampleRate), data = buffer.getChannelData(0);
+    for (let i = 0; i < size; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / size) ** 3;
+    const src = audio.createBufferSource(), filter = audio.createBiquadFilter();
+    src.buffer = buffer; filter.type = 'bandpass'; filter.frequency.value = 1400 + Math.random() * 1800;
+    src.connect(filter).connect(audio.destination);
+    src.start(at);
+  }
+}
+// Spoken number, where the device supports speech (many Android WebViews do not).
+function announce(value) {
+  if (muted || !window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const words = new SpeechSynthesisUtterance(String(value));
+  words.lang = getLang() === 'hi' ? 'hi-IN' : 'en-IN';
+  speechSynthesis.speak(words);
 }
 
 function modal(title, text, yes, onYes, no, onNo) {
@@ -46,8 +70,8 @@ const ui = {
   sound,
   paused: () => !$('modal').hidden,
   say: text => ($('msg').textContent = text),
-  rolling() { $('dice').disabled = true; $('dice').classList.add('rolling'); sound(220, 0.2); },
-  rolled(v) { $('dice').classList.remove('rolling'); $('dice').textContent = '⚀⚁⚂⚃⚄⚅'[v - 1]; },
+  rolling() { $('dice').disabled = true; $('dice').classList.add('rolling'); diceSound(); },
+  rolled(v) { announce(v); $('dice').classList.remove('rolling'); $('dice').textContent = '⚀⚁⚂⚃⚄⚅'[v - 1]; },
   refresh() {
     const c = current(state).color;
     $('turn').textContent = state.winner ? t('{0} wins!', who(state.winner)) : t("{0}'s turn", who(c));
@@ -73,7 +97,8 @@ function start(n, botLevel = null) {
   $('dice').classList.remove('rolling'); $('dice').textContent = '⚅'; ui.say(t('Roll the dice. A 6 opens your base.'));
   const image = profile.skin === 'photo' && photo?.complete && photo.naturalWidth ? photo : null;
   scene = new GameScene(state, ui, { image, icon: SKINS[profile.skin] });
-  game = new Phaser.Game({ type: Phaser.AUTO, parent: 'board', width: 624, height: 624, scene, banner: false, audio: { noAudio: true } });
+  window.ludo = { scene, state }; // used by the browser test
+  game = new Phaser.Game({ type: Phaser.AUTO, parent: 'board', width: 612, height: 612, scene, banner: false, audio: { noAudio: true } });
 }
 
 const profile = loadProfile();
@@ -91,4 +116,4 @@ $('sound').onclick = () => { muted = !muted; try { localStorage.setItem('muted',
 label();
 setLang(getLang()); label();
 $('lang').value = getLang();
-$('lang').onchange = () => { setLang($('lang').value); label(); };
+$('lang').onchange = () => { setLang($('lang').value); label(); showProfile(); };

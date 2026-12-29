@@ -10,7 +10,7 @@ export default class GameScene extends Phaser.Scene {
 
   create() {
     drawBoard(this, R.START, R.SAFE);
-    this.cameras.main.setBackgroundColor('#fff8e6').setScroll(-12, -12); // headroom for top-row heads
+    this.cameras.main.setBackgroundColor('#fff8e6').setScroll(-6, -12); // headroom for top-row heads
     this.tokens = {};
     const hit = new Phaser.Geom.Rectangle(0, -6, PAWN_W, PAWN_H);
     for (const p of this.state.players) {

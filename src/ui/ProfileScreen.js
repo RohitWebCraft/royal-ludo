@@ -13,6 +13,9 @@ export function setupProfile(profile, onPhoto, onBack) {
     $('pImg').hidden = !profile.photo;
     if (profile.photo) $('pImg').src = profile.photo;
     onPhoto(profile.photo);
+    $('chipImg').src = profile.photo || './icon.png';
+    $('chipName').textContent = profile.name === 'Guest' ? t('Guest') : profile.name;
+    $('chipStat').textContent = `🏆 ${profile.won} · ${winRate(profile)}%`;
     $('pAdjust').hidden = !profile.source;
     const crop = profile.crop || DEFAULT_CROP;
     $('pZoom').value = crop.zoom; $('pX').value = crop.x; $('pY').value = crop.y;

@@ -1,6 +1,6 @@
 // Hindi strings, keyed by the English text.
 export const HI = {
-  'Zoom': 'ज़ूम', 'Left / right': 'बाएँ / दाएँ', 'Up / down': 'ऊपर / नीचे', 'My profile': 'मेरी प्रोफ़ाइल', 'Play with computer': 'कंप्यूटर के साथ खेलें', 'Difficulty': 'कठिनाई', 'Easy': 'आसान', 'Medium': 'मध्यम', 'Hard': 'कठिन',
+  'Opponents': 'विरोधी', 'Players on this phone': 'इस फ़ोन पर खिलाड़ी', 'Online rooms: coming soon': 'ऑनलाइन रूम: जल्द आ रहा है', 'Zoom': 'ज़ूम', 'Left / right': 'बाएँ / दाएँ', 'Up / down': 'ऊपर / नीचे', 'My profile': 'मेरी प्रोफ़ाइल', 'Play with computer': 'कंप्यूटर के साथ खेलें', 'Difficulty': 'कठिनाई', 'Easy': 'आसान', 'Medium': 'मध्यम', 'Hard': 'कठिन',
   '1 computer': '1 कंप्यूटर', '2 computers': '2 कंप्यूटर', '3 computers': '3 कंप्यूटर', 'Play with friends': 'दोस्तों के साथ खेलें',
   '2 players': '2 खिलाड़ी', '3 players': '3 खिलाड़ी', '4 players': '4 खिलाड़ी', 'Name': 'नाम', 'Token': 'गोटी', 'Photo': 'फ़ोटो',
   'Remove photo': 'फ़ोटो हटाएँ', 'Back': 'वापस',
