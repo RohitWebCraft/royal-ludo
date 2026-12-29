@@ -10,15 +10,16 @@ export default class GameScene extends Phaser.Scene {
 
   create() {
     drawBoard(this, R.START, R.SAFE);
-    this.cameras.main.setBackgroundColor('#fff8e6').setScroll(-6, -12); // headroom for top-row heads
+    this.cameras.main.setBackgroundColor('#fff8e6').setZoom(2).centerOn(300, 290); // drawn at double resolution, with headroom for top-row heads
     this.tokens = {};
-    const hit = new Phaser.Geom.Rectangle(0, -6, PAWN_W, PAWN_H);
+    const w = PAWN_W * 1.15, h = PAWN_H * 1.15;
+    const hit = new Phaser.Geom.Rectangle(0, -6, w, h);
     for (const p of this.state.players) {
       this.textures.addCanvas(p.color, drawPawn(p.color, p.color === 'red' ? this.skin : {}));
       this.tokens[p.color] = p.tokens.map((_, i) => {
         // Container origin is the tile centre; the pawn stands near the tile's lower edge.
-        const pawn = this.add.image(0, 20, p.color).setOrigin(0.5, 1).setDisplaySize(PAWN_W, PAWN_H);
-        const t = this.add.container(0, 0, [pawn]).setSize(PAWN_W, PAWN_H).setInteractive(hit, Phaser.Geom.Rectangle.Contains);
+        const pawn = this.add.image(0, 20, p.color).setOrigin(0.5, 1).setDisplaySize(w, h);
+        const t = this.add.container(0, 0, [pawn]).setSize(w, h).setInteractive(hit, Phaser.Geom.Rectangle.Contains);
         t.on('pointerdown', () => { if (!R.current(this.state).bot) this.choose(p.color, i); });
         return t;
       });
@@ -151,7 +152,7 @@ export default class GameScene extends Phaser.Scene {
     const size = picture.scale;
     picture.setDepth(6).setScale(0);
     this.tweens.add({ targets: picture, scale: size, duration: 700, ease: 'Back.out' });
-    this.add.text(300, 565, this.ui.winText(), { fontFamily: 'Georgia, serif', fontSize: '44px', fontStyle: 'bold', color: '#ffcc45', stroke: '#2b1400', strokeThickness: 8 }).setOrigin(0.5).setDepth(8);
+    this.add.text(300, 565, this.ui.winText(), { fontFamily: 'Georgia, serif', fontSize: '44px', fontStyle: 'bold', color: '#ffcc45', stroke: '#2b1400', strokeThickness: 8 }).setResolution(2).setOrigin(0.5).setDepth(8);
   }
 
   celebrate() {

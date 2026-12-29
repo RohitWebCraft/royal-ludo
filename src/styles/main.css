@@ -41,3 +41,5 @@ select { font: 16px Georgia, serif; padding: 8px; border-radius: 8px; }
 #game header { padding: 0 8px; }
 #board { width: min(100%, 70vh); border-width: 2px; }
 #oCode { width: 8em; font-size: 20px; padding: 8px; border-radius: 8px; } #oPlayers { list-style: none; padding: 0; } #lobby button, #entry button { margin: 5px 0; }
+#game { padding-left: 0; padding-right: 0; }
+#board { width: min(100%, 68vh); aspect-ratio: 600 / 620; border-width: 0; border-radius: 0; }

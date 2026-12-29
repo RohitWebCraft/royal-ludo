@@ -21,7 +21,7 @@ export function drawBoard(scene, start, safe) {
   const g = scene.add.graphics();
   const cell = ([x, y], fill) => {
     g.fillStyle(fill).fillRect(x * CELL, y * CELL, CELL, CELL);
-    g.lineStyle(1, 0x6b5a3a).strokeRect(x * CELL, y * CELL, CELL, CELL);
+    g.lineStyle(2.5, 0x6b5a3a).strokeRect(x * CELL, y * CELL, CELL, CELL);
   };
   g.fillStyle(0xfff8e6).fillRect(0, 0, 600, 600);
   TRACK.forEach(c => cell(c, 0xffffff));
@@ -38,5 +38,5 @@ export function drawBoard(scene, start, safe) {
   const tri = (c, ...p) => g.fillStyle(COLORS[c]).fillTriangle(...p, 300, 300);
   tri('red', 240, 240, 240, 360); tri('green', 240, 240, 360, 240);
   tri('yellow', 360, 240, 360, 360); tri('blue', 240, 360, 360, 360);
-  safe.forEach(i => scene.add.text(...mid(TRACK[i]), '★', { fontSize: '30px', color: '#8a6d1d' }).setOrigin(0.5));
+  safe.forEach(i => scene.add.text(...mid(TRACK[i]), '★', { fontSize: '30px', color: '#8a6d1d' }).setResolution(2).setOrigin(0.5));
 }

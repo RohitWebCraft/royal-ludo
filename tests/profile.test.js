@@ -10,6 +10,6 @@ test('stats and win rate', () => {
 });
 test('photo validation', () => {
   assert.ok(photoError({ type: 'image/gif', size: 10 }));
-  assert.ok(photoError({ type: 'image/png', size: 6 * 1024 * 1024 }));
+  assert.ok(photoError({ type: 'image/png', size: 11 * 1024 * 1024 }));
   assert.equal(photoError({ type: 'image/jpeg', size: 1000 }), '');
 });

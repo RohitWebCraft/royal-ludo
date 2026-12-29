@@ -104,7 +104,7 @@ function start(n, botLevel = null, link = null) {
   const big = upload ? Object.assign(new Image(), { src: upload }) : null;
   scene = new GameScene(state, ui, net ? {} : { image, big, icon: SKINS[profile.skin] }, net);
   window.ludo = { scene, state }; // used by the browser test
-  game = new Phaser.Game({ type: Phaser.AUTO, parent: 'board', width: 612, height: 612, scene, banner: false, audio: { noAudio: true } });
+  game = new Phaser.Game({ type: Phaser.AUTO, parent: 'board', width: 1200, height: 1240, scene, banner: false, audio: { noAudio: true } });
 }
 
 const profile = loadProfile();

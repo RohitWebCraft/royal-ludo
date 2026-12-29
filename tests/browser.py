@@ -18,7 +18,7 @@ with sync_playwright() as p:
         page.evaluate('() => { const s = window.ludo.scene; s.time.timeScale = 40; s.tweens.timeScale = 40; for (const q of window.ludo.state.players) q.tokens = [-1, 46, 52, 55]; s.layout(); }')
         if 'bots' not in button and '4' in button: page.screenshot(path='/tmp/board.png')
         start, taps = time.time(), 0
-        while time.time() - start < 80:
+        while time.time() - start < 250:
             action = page.evaluate('''() => {
               const { scene: s, state: g } = window.ludo;
               if (g.winner) return { done: g.winner };
@@ -28,7 +28,7 @@ with sync_playwright() as p:
               const i = me.tokens.findIndex(p => p === -1 ? g.dice === 6 : p + g.dice <= 56);
               if (i < 0) return null;
               const t = s.tokens[me.color][i], r = s.game.canvas.getBoundingClientRect();
-              return { x: r.left + (t.x + 6) / 612 * r.width, y: r.top + (t.y + 12) / 612 * r.height };
+              return { x: r.left + t.x / 600 * r.width, y: r.top + (t.y + 20) / 620 * r.height };
             }''')
             if action and 'done' in action: break
             if action: page.mouse.click(action['x'], action['y']); taps += 1

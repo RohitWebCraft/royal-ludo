@@ -14,7 +14,7 @@ export const HI = {
   'Rolled {0}. Tap a glowing token.': '{0} आया। चमकती गोटी दबाएँ।', 'Captured!': 'गोटी कट गई!',
   'Player ID: {0}': 'खिलाड़ी ID: {0}', 'Played {0}, won {1}, win rate {2}%': 'खेले {0}, जीते {1}, जीत {2}%',
   'Saved': 'सेव हो गया', 'Could not save on this device.': 'इस डिवाइस पर सेव नहीं हुआ।', 'Upload a photo to use this token.': 'इस गोटी के लिए फ़ोटो डालें।',
-  'Choose a JPG, PNG or WebP image.': 'JPG, PNG या WebP फ़ोटो चुनें।', 'Image must be 5 MB or smaller.': 'फ़ोटो 5 MB से छोटी होनी चाहिए।', 'That image could not be read.': 'यह फ़ोटो पढ़ी नहीं जा सकी।',
+  'Choose a JPG, PNG or WebP image.': 'JPG, PNG या WebP फ़ोटो चुनें।', 'Image must be 10 MB or smaller.': 'फ़ोटो 10 MB से छोटी होनी चाहिए।', 'That image could not be read.': 'यह फ़ोटो पढ़ी नहीं जा सकी।',
   'classic': 'क्लासिक', 'crown': 'ताज', 'star': 'सितारा', 'rocket': 'रॉकेट', 'football': 'फ़ुटबॉल', 'cat': 'बिल्ली', 'robot': 'रोबोट', 'photo': 'फ़ोटो'
 };
 let lang = 'en';
