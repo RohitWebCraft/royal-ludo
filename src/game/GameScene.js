@@ -6,7 +6,7 @@ import { PAWN_W, PAWN_H, drawPawn } from './Pawn.js';
 import { COLORS, drawBoard, position } from './Board.js';
 
 export default class GameScene extends Phaser.Scene {
-  constructor(state, ui, skin) { super('game'); this.skin = skin; this.state = state; this.ui = ui; this.busy = false; }
+  constructor(state, ui, skin, net) { super('game'); this.net = net; this.ready = new Promise(done => (this.created = done)); this.skin = skin; this.state = state; this.ui = ui; this.busy = false; }
 
   create() {
     drawBoard(this, R.START, R.SAFE);
@@ -26,6 +26,7 @@ export default class GameScene extends Phaser.Scene {
     this.layout();
     this.ui.refresh();
     this.next();
+    this.created();
   }
 
   // Lets the computer roll when it is its turn. Scene timers stop while paused.
@@ -66,12 +67,18 @@ export default class GameScene extends Phaser.Scene {
     }));
   }
 
-  async roll(fromBot = false) {
+  get mine() { return !this.net || this.state.turn === this.net.seat; }
+
+  async roll(fromBot = false, forced) {
     if (!!R.current(this.state).bot !== fromBot || this.busy || this.state.dice !== null || this.state.winner) return;
+    if (this.net && !forced) { // online: ask the server; the roll comes back as an event
+      if (this.mine) { this.ui.rolling(); this.net.send({ at: this.ui.serverTime }); }
+      return;
+    }
     this.busy = true;
     this.ui.rolling();
     await this.wait(600);
-    const value = R.rollDie();
+    const value = forced || R.rollDie();
     const result = R.applyRoll(this.state, value);
     this.ui.rolled(value);
     if (result === 'penalty') { this.ui.say(tr('Three sixes in a row. Turn lost.')); await this.wait(1100); }
@@ -87,13 +94,14 @@ export default class GameScene extends Phaser.Scene {
         this.busy = false;
         return this.choose(me.color, chooseMove(this.state, me.bot), true);
       }
+      if (!this.mine) return this.ui.refresh();
       // Only one real choice (tokens on the same spot count as one): move it automatically.
       const moves = R.legalMoves(this.state);
       if (new Set(moves.map(i => me.tokens[i])).size === 1) {
         this.busy = true;
         await this.wait(350);
         this.busy = false;
-        return this.choose(me.color, moves[0]);
+        return void this.choose(me.color, moves[0]);
       }
       this.ui.say(tr('Rolled {0}. Tap a glowing token.', value));
       for (const i of R.legalMoves(this.state)) {
@@ -105,6 +113,7 @@ export default class GameScene extends Phaser.Scene {
 
   async choose(color, i, fromBot = false) {
     if (this.busy || (!fromBot && this.ui.paused()) || color !== R.current(this.state).color || !R.legalMoves(this.state).includes(i)) return;
+    if (this.net && !fromBot) { if (this.mine) this.net.send({ k: i }); return; }
     this.busy = true;
     this.tweens.killAll();
     const move = R.applyMove(this.state, i);

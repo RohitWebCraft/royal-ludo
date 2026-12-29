@@ -15,7 +15,7 @@
     <p>Opponents</p><div class="row"><button data-bots="1">1</button><button data-bots="2">2</button><button data-bots="3">3</button></div></section>
   <section class="card blue"><h2>Play with friends</h2>
     <p>Players on this phone</p><div class="row"><button data-players="2">2</button><button data-players="3">3</button><button data-players="4">4</button></div></section>
-  <p class="soon">Online rooms: coming soon</p>
+  <button id="openOnline">Play online</button>
   <select id="lang" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option></select>
 </main>
 <main id="profile" class="screen" hidden>
@@ -35,6 +35,13 @@
   <p id="pNote" aria-live="polite"></p>
   <p>Your token and photo are used by Red. Stats count finished matches against the computer.</p>
   <button id="pBack">Back</button>
+</main>
+<main id="online" class="screen" hidden>
+  <h2>Play online</h2>
+  <div id="entry" class="card blue"><button id="oCreate">Create room</button><p><input id="oCode" inputmode="numeric" maxlength="6" aria-label="Room code"> <button id="oJoin">Join</button></p><button id="oGoogle">Sign in with Google</button></div>
+  <div id="lobby" class="card red" hidden><p>Room code</p><h2 id="roomCode"></h2><ul id="oPlayers"></ul><button id="oReady">Ready</button> <button id="oShare">Share code</button> <button id="oStart">Start game</button> <button id="oLeave">Leave</button></div>
+  <p id="oNote" aria-live="polite"></p>
+  <button id="oBack">Back</button>
 </main>
 <main id="game" class="screen" hidden>
   <header><button id="exit">Exit</button><button id="sound">Sound on</button><button id="pause">Pause</button></header>

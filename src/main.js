@@ -10,6 +10,7 @@ const $ = id => document.getElementById(id);
 const NAMES = { red: 'Red', green: 'Green', yellow: 'Yellow', blue: 'Blue' };
 const INK = { red: '#ff6b7d', green: '#4fe08a', yellow: '#ffd23f', blue: '#69adff' };
 const FILL = { red: '#d7263d', green: '#16924a', yellow: '#f2b807', blue: '#1769d2' };
+let net = null, online;
 let game, scene, state, count, level, audio;
 let muted = false;
 try { muted = localStorage.getItem('muted') === '1'; } catch {}
@@ -61,6 +62,7 @@ function modal(title, text, yes, onYes, no, onNo) {
 }
 
 const who = color => {
+  if (net) return net.names[state.players.findIndex(p => p.color === color)];
   if (state.players.find(p => p.color === color).bot) return t('Computer ({0})', t(NAMES[color]));
   if (!level) return t(NAMES[color]);
   return profile.name === 'Guest' ? t('Guest') : profile.name;
@@ -78,20 +80,21 @@ const ui = {
     $('turn').style.color = INK[state.winner || c];
     $('dice').style.background = FILL[state.winner || c];
     $('dice').style.color = (state.winner || c) === 'yellow' ? '#2b1400' : '#fff';
-    $('dice').disabled = state.dice !== null || !!state.winner || !!current(state).bot;
+    $('dice').disabled = state.dice !== null || !!state.winner || !!current(state).bot || (!!net && state.turn !== net.seat);
   },
   winText: () => t('{0} wins!', who(state.winner)),
-  finished() { if (level) saveProfile(recordGame(profile, state.winner === 'red')); },
+  finished() { if (level || net) saveProfile(recordGame(profile, state.winner === (net ? state.players[net.seat].color : 'red'))); },
   won() {
     const stats = state.players.map(p => t('{0}: {1}/4 home, {2} captures, {3} rolls', who(p.color), p.tokens.filter(v => v === 56).length, p.captures, p.turns)).join('\n');
-    modal(t('{0} wins!', who(state.winner)), stats, t('Play again'), () => start(count, level), t('Home'), home);
+    modal(t('{0} wins!', who(state.winner)), stats, net ? '' : t('Play again'), () => start(count, level), t('Home'), home);
   }
 };
 
 function stop() { game?.destroy(true); game = scene = null; $('board').replaceChildren(); }
-function home() { stop(); $('game').hidden = true; $('home').hidden = false; }
-function start(n, botLevel = null) {
+function home() { online?.leave(); net = null; stop(); $('online').hidden = true; $('game').hidden = true; $('home').hidden = false; }
+function start(n, botLevel = null, link = null) {
   stop();
+  net = link; $('online').hidden = true;
   count = n; level = botLevel; state = createState(n);
   if (level) state.players.slice(1).forEach(p => (p.bot = level)); // you are Red
   $('home').hidden = true; $('game').hidden = false;
@@ -99,7 +102,7 @@ function start(n, botLevel = null) {
   const image = profile.skin === 'photo' && photo?.complete && photo.naturalWidth ? photo : null;
   const upload = profile.source || profile.photo;
   const big = upload ? Object.assign(new Image(), { src: upload }) : null;
-  scene = new GameScene(state, ui, { image, big, icon: SKINS[profile.skin] });
+  scene = new GameScene(state, ui, net ? {} : { image, big, icon: SKINS[profile.skin] }, net);
   window.ludo = { scene, state }; // used by the browser test
   game = new Phaser.Game({ type: Phaser.AUTO, parent: 'board', width: 612, height: 612, scene, banner: false, audio: { noAudio: true } });
 }
@@ -120,3 +123,11 @@ label();
 setLang(getLang()); label();
 $('lang').value = getLang();
 $('lang').onchange = () => { setLang($('lang').value); label(); showProfile(); };
+// Firebase is loaded only when online play is opened.
+$('openOnline').onclick = async () => {
+  $('home').hidden = true; $('online').hidden = false;
+  const [module, db] = await Promise.all([import('./online/Online.js'), import('firebase/database')]);
+  online = module; ui.serverTime = db.serverTimestamp();
+  online.open(profile, { start: (n, link) => { start(n, null, link); return scene; } });
+};
+$('oBack').onclick = home;

@@ -1,0 +1,18 @@
+{
+  "rules": {
+    "rooms": {
+      "$code": {
+        ".read": "auth != null",
+        ".write": "auth != null && ((!data.exists() && newData.child('host').val() === auth.uid) || (data.exists() && !newData.exists() && ((data.child('host').val() === auth.uid && data.child('status').val() === 'lobby') || data.child('created').val() < now - 86400000)))",
+        "host": { ".write": "data.parent().child('players/' + auth.uid).exists() && data.parent().child('players/' + data.val() + '/online').val() === false && newData.val() === auth.uid" },
+        "status": { ".write": "data.parent().child('host').val() === auth.uid && data.val() === 'lobby'" },
+        "order": { ".write": "data.parent().child('host').val() === auth.uid && data.parent().child('status').val() === 'lobby'" },
+        "players": { "$uid": { ".write": "auth.uid === $uid && (data.exists() || root.child('rooms/' + $code + '/status').val() === 'lobby')" } },
+        "events": { "$n": {
+          ".write": "!data.exists() && root.child('rooms/' + $code + '/status').val() === 'playing' && root.child('rooms/' + $code + '/players/' + auth.uid).exists()",
+          ".validate": "newData.child('u').val() === auth.uid && ((newData.hasChild('k') && !newData.hasChild('at')) || (!newData.hasChild('k') && newData.child('at').val() === now))"
+        } }
+      }
+    }
+  }
+}
