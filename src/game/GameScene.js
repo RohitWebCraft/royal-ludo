@@ -126,13 +126,33 @@ export default class GameScene extends Phaser.Scene {
     else this.next();
   }
 
+// Fills the whole board with the winner: the player's own photo for Red, otherwise a giant pawn.
+  showWinner() {
+    const color = this.state.winner, photo = this.skin.big;
+    this.add.rectangle(300, 300, 612, 612, 0x1b0b33, 0.85).setDepth(5);
+    let picture;
+    if (color === 'red' && photo?.complete && photo.naturalWidth) {
+      this.textures.addImage('winner', photo);
+      const { naturalWidth: w, naturalHeight: h } = photo, side = Math.min(w, h);
+      picture = this.add.image(300, 300, 'winner').setCrop((w - side) / 2, (h - side) / 2, side, side).setScale(600 / side);
+    } else {
+      this.textures.addCanvas('winner', drawPawn(color, color === 'red' ? this.skin : {}, 12));
+      picture = this.add.image(300, 290, 'winner').setDisplaySize(PAWN_W * 10.5, PAWN_H * 10.5);
+    }
+    const size = picture.scale;
+    picture.setDepth(6).setScale(0);
+    this.tweens.add({ targets: picture, scale: size, duration: 700, ease: 'Back.out' });
+    this.add.text(300, 565, this.ui.winText(), { fontFamily: 'Georgia, serif', fontSize: '44px', fontStyle: 'bold', color: '#ffcc45', stroke: '#2b1400', strokeThickness: 8 }).setOrigin(0.5).setDepth(8);
+  }
+
   celebrate() {
     this.ui.finished();
+    this.showWinner();
     for (let n = 0; n < 90; n++) {
       const bit = this.add.rectangle(Phaser.Math.Between(0, 600), -20, 8, 14, Phaser.Utils.Array.GetRandom(Object.values(COLORS))).setDepth(9);
       this.tweens.add({ targets: bit, y: 640, angle: 540, delay: n * 15, duration: 1400 });
     }
     [523, 659, 784, 1047].forEach((f, k) => this.time.delayedCall(k * 180, () => this.ui.sound(f, 0.25)));
-    this.time.delayedCall(2200, () => this.ui.won());
+    this.time.delayedCall(4500, () => this.ui.won());
   }
 }

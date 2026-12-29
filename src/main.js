@@ -80,6 +80,7 @@ const ui = {
     $('dice').style.color = (state.winner || c) === 'yellow' ? '#2b1400' : '#fff';
     $('dice').disabled = state.dice !== null || !!state.winner || !!current(state).bot;
   },
+  winText: () => t('{0} wins!', who(state.winner)),
   finished() { if (level) saveProfile(recordGame(profile, state.winner === 'red')); },
   won() {
     const stats = state.players.map(p => t('{0}: {1}/4 home, {2} captures, {3} rolls', who(p.color), p.tokens.filter(v => v === 56).length, p.captures, p.turns)).join('\n');
@@ -96,7 +97,9 @@ function start(n, botLevel = null) {
   $('home').hidden = true; $('game').hidden = false;
   $('dice').classList.remove('rolling'); $('dice').textContent = '⚅'; ui.say(t('Roll the dice. A 6 opens your base.'));
   const image = profile.skin === 'photo' && photo?.complete && photo.naturalWidth ? photo : null;
-  scene = new GameScene(state, ui, { image, icon: SKINS[profile.skin] });
+  const upload = profile.source || profile.photo;
+  const big = upload ? Object.assign(new Image(), { src: upload }) : null;
+  scene = new GameScene(state, ui, { image, big, icon: SKINS[profile.skin] });
   window.ludo = { scene, state }; // used by the browser test
   game = new Phaser.Game({ type: Phaser.AUTO, parent: 'board', width: 612, height: 612, scene, banner: false, audio: { noAudio: true } });
 }

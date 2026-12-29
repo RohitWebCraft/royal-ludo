@@ -3,11 +3,11 @@ export const PAWN_W = 36, PAWN_H = 52;
 const HAIR = { red: '#3b2417', green: '#6b3f1d', yellow: '#2a1a3d', blue: '#8a4b20' };
 
 // Draws one chibi royal pawn. face: photo image (Red), emoji, or nothing for the default face.
-export function drawPawn(color, { image, icon } = {}) {
+export function drawPawn(color, { image, icon } = {}, scale = 4) {
   const canvas = document.createElement('canvas');
-  canvas.width = PAWN_W * 4; canvas.height = PAWN_H * 4;
+  canvas.width = PAWN_W * scale; canvas.height = PAWN_H * scale;
   const c = canvas.getContext('2d');
-  c.scale(4, 4);
+  c.scale(scale, scale);
   const team = '#' + COLORS[color].toString(16).padStart(6, '0');
   const fill = (style, path) => { c.fillStyle = style; c.beginPath(); path(); c.fill(); };
   const oval = (style, x, y, rx, ry = rx, from = 0, to = 7) => fill(style, () => c.ellipse(x, y, rx, ry, 0, from, to));
